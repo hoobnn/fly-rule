@@ -1,0 +1,15 @@
+#########################################
+# Sukka's Ruleset - Reject URL
+# Last Updated: 2026-11-30T09:44:05.926Z
+# Size: 1
+# License: AGPL 3.0
+# Homepage: https://ruleset.skk.moe
+# GitHub: https://github.com/SukkaW/Surge
+#
+# The ruleset supports AD blocking, tracking protection, privacy protection, anti-phishing, anti-mining
+# Need Surge Module: https://ruleset.skk.moe/Modules/sukka_mitm_hostnames.sgmodule
+#
+# $content-hash-v1$:pXOVhn-rKNcPMERInB0OJOQckLXi0xUHVEQqH48nDtE$
+#########################################
+DOMAIN,7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe
+################## EOF ##################
