@@ -6,3 +6,6 @@ DOMAIN-SUFFIX,ebopark.com
 
 # 四川观察
 DOMAIN-SUFFIX,scgczm.com
+
+# 京东动态子域名
+DOMAIN-SUFFIX,jddebug.com
