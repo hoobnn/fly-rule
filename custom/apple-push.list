@@ -8,6 +8,12 @@
 # 避免把 iCloud、App Store 等苹果其他服务的流量也匹配进来。
 
 DOMAIN-SUFFIX,push.apple.com
+DOMAIN-SUFFIX,push.apple.com.cn
+
+# APNs 的两代 courier 别名及其下一级调度域名
+DOMAIN-SUFFIX,courier-push-apple.com.akadns.net
+DOMAIN-SUFFIX,courier2-push-apple.com.akadns.net
+DOMAIN-SUFFIX,push-apple.com.akadns.net
 
 IP-CIDR,17.249.0.0/16
 IP-CIDR,17.252.0.0/16
