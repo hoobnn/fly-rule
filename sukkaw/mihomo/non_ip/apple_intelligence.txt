@@ -1,0 +1,19 @@
+#########################################
+# Sukka's Ruleset - Apple Intelligence
+# Last Updated: 2026-11-30T09:44:05.910Z
+# Size: 6
+# License: AGPL 3.0
+# Homepage: https://ruleset.skk.moe
+# GitHub: https://github.com/SukkaW/Surge
+#
+# This file contains domains of OpenAI, Claude.
+#
+# $content-hash-v1$:ZWtO5VCCTSNOslFb0gEHPRpEJ2dXtrpHIfcSr9rirew$
+#########################################
+DOMAIN,7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe
+DOMAIN,cp4.cloudflare.com
+DOMAIN,apple-relay.apple.com
+DOMAIN,gspe1-ssl.ls.apple.com
+DOMAIN,apple-relay.cloudflare.com
+DOMAIN,apple-relay.fastly-edge.com
+################## EOF ##################

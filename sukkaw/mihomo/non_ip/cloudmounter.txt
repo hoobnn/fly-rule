@@ -1,0 +1,12 @@
+#########################################
+# Sukka's Ruleset - CloudMounter / RaiDrive
+# Last Updated: 2026-11-30T09:44:05.580Z
+# Size: 1
+# License: AGPL 3.0
+# Homepage: https://ruleset.skk.moe
+# GitHub: https://github.com/SukkaW/Surge
+#
+# $content-hash-v1$:Rlt_0lUyDB_ZlV9_VMEUh6ljyyv6s-T_OdxFstBlqgw$
+#########################################
+DOMAIN,7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe
+################## EOF ##################
