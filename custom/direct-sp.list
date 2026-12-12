@@ -9,3 +9,30 @@ DOMAIN-SUFFIX,scgczm.com
 
 # 京东动态子域名
 DOMAIN-SUFFIX,jddebug.com
+
+# 国内创作、品牌服务、媒体与赛事网站
+DOMAIN-SUFFIX,xiaoyunque.com
+DOMAIN-SUFFIX,jiougeo.com
+DOMAIN-SUFFIX,geokeji.com
+DOMAIN-SUFFIX,pureblueai.com
+DOMAIN-SUFFIX,guan.media
+DOMAIN-SUFFIX,heilianapp.com
+
+# TCL 电视应用下载
+DOMAIN,dl-tclapp.appstorehuan.com
+
+# 国内广告 SDK 和素材，仅直连已核对的主机
+DOMAIN,p1-lm.adukwai.com
+DOMAIN,p4-lm.adukwai.com
+DOMAIN,v4-lm.adukwai.com
+DOMAIN,p66-ad.adkwai.com
+DOMAIN,dsp-creative.ubixioe.com
+DOMAIN,md-data-u1.ubixioe.com
+DOMAIN,entry-su1.ubixioe.com
+DOMAIN,md-cfg-u1.ubixioe.com
+DOMAIN,adx-cfg-u1.ubixioe.com
+DOMAIN,sdk.1rtb.net
+DOMAIN,cdn.1rtb.com
+DOMAIN,sdk.beizi.biz
+DOMAIN,cm.mediav.com
+DOMAIN,ckmap.mediav.com
