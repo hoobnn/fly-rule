@@ -1,0 +1,15 @@
+#########################################
+# Sukka's Ruleset - Stream Services: Korean
+# Last Updated: 2026-12-17T15:29:00.190Z
+# Size: 2
+# License: AGPL 3.0
+# Homepage: https://ruleset.skk.moe
+# GitHub: https://github.com/SukkaW/Surge
+#
+# - Naver TV
+#
+# $content-hash-v1$:rqFlqPCeYO6RD2-oGExIf784GhpcEMHdTR3pOEC8pIs$
+#########################################
+DOMAIN-SUFFIX,tv.naver.com
+DOMAIN-SUFFIX,smartmediarep.com
+################## EOF ##################
