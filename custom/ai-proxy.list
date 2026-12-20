@@ -1,0 +1,3 @@
+# AI 业务补充规则。必须排在下载与共享对象存储兜底之前。
+# OpenAI 的 Azure Blob 下载端点没有进入上游 openai geosite，按业务归属走 AI。
+DOMAIN,openaipublic.blob.core.windows.net

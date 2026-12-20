@@ -2,7 +2,7 @@
 
 # fly-rule
 
-Routing rules from MetaCubeX meta-rules-dat, SukkaW's ruleset.skk.moe and Aethersailor's Custom_OpenClash_Rules, collected on one `release` branch that Surge and mihomo can both reference directly.
+Routing rules for Surge and mihomo (Clash Meta / OpenClash), aggregated from MetaCubeX, SukkaW, and Aethersailor and synced daily to the `release` branch.
 
 [![build](https://img.shields.io/github/actions/workflow/status/hoobnn/fly-rule/build.yml?branch=main&style=flat-square&label=build)](https://github.com/hoobnn/fly-rule/actions/workflows/build.yml)
 [![release](https://img.shields.io/github/last-commit/hoobnn/fly-rule/release?style=flat-square&label=release)](https://github.com/hoobnn/fly-rule/tree/release)
@@ -14,34 +14,21 @@ Routing rules from MetaCubeX meta-rules-dat, SukkaW's ruleset.skk.moe and Aether
 
 </div>
 
-fly-rule is a free, open-source (AGPL-3.0) set of Surge and mihomo (Clash Meta /
-OpenClash core) routing rules. It converts and collects rules from MetaCubeX
-meta-rules-dat, SukkaW's ruleset.skk.moe and Aethersailor's Custom_OpenClash_Rules
-on one `release` branch, so Surge `RULE-SET` / `DOMAIN-SET` and mihomo
-`rule-providers` can reference them by raw URL.
+MetaCubeX does not publish Surge-compatible rules, and upstream rule sets use different formats and URLs. This repository handles format conversion, aggregation, and pre-publish validation so Surge and mihomo can share one consistent rule set:
 
-MetaCubeX only publishes mihomo / sing-box formats, which Surge cannot load, so
-every meta-rules-dat geosite / geoip category is also available as a Surge
-`RULE-SET`; on the mihomo side you get `.mrs`, `.yaml` and `.list`. Upstreams
-sync once a day, and nothing is published until it passes syntax, rule-count and
-real-load checks.
-
-## Who it's for
-
-- You want MetaCubeX geosite / geoip categories (`cn`, `geolocation-!cn`, `openai`, `google`, …) in Surge, and upstream has no Surge format.
-- You use mihomo (Clash Meta) `rule-providers` and want MetaCubeX, SukkaW and Aethersailor rules from one place, with URLs that follow one pattern.
-- You share one routing setup between Surge and mihomo, and each side needs a version it can actually load. Rule type renames and the `DOMAIN-KEYWORD` trade-off are already handled.
-- You keep some rules of your own: write one classical source file and the build produces eight Surge and mihomo files from it, mrs included.
+- **Single source**: Collects MetaCubeX, SukkaW, and Aethersailor on one `release` branch with daily automated syncs.
+- **Dual-client outputs**: Converts all MetaCubeX geosite / geoip categories to Surge `RULE-SET`, provides `.mrs`, `.yaml`, and `.list` for mihomo, and ships client-adapted builds for Aethersailor.
+- **Custom rules**: Maintain one classical source file in `custom/` to generate Surge and mihomo (including `.mrs`) outputs, published in seconds.
 
 ## Quick start
 
-Everything lives on the `release` branch. The raw URL prefix is:
+All outputs live on the `release` branch under:
 
 ```text
 https://raw.githubusercontent.com/hoobnn/fly-rule/release/
 ```
 
-Replace `Proxy` below with your own policy group. All domain rules must come before all IP rules; [Outputs](#outputs) explains why.
+Replace `Proxy` below with your own policy group. **Place all domain rules before IP rules**, and add `no-resolve` to IP rules to avoid premature local DNS lookups.
 
 ### Surge
 
@@ -53,13 +40,13 @@ RULE-SET,https://raw.githubusercontent.com/hoobnn/fly-rule/release/metacubex/geo
 RULE-SET,https://raw.githubusercontent.com/hoobnn/fly-rule/release/metacubex/geosite/surge/google.conf,Proxy
 RULE-SET,https://raw.githubusercontent.com/hoobnn/fly-rule/release/metacubex/geosite/surge/cn.conf,DIRECT
 RULE-SET,https://raw.githubusercontent.com/hoobnn/fly-rule/release/metacubex/geosite/surge/geolocation-!cn.conf,Proxy
-# --- IP rules (after every domain rule, with no-resolve) ---
+# --- IP rules (after all domain rules, with no-resolve) ---
 RULE-SET,https://raw.githubusercontent.com/hoobnn/fly-rule/release/metacubex/geoip/surge/telegram.conf,Proxy,no-resolve
 RULE-SET,https://raw.githubusercontent.com/hoobnn/fly-rule/release/metacubex/geoip/surge/cn.conf,DIRECT,no-resolve
 FINAL,Proxy
 ```
 
-SukkaW's `domainset/` files are referenced with `DOMAIN-SET`; `non_ip/` and `ip/` with `RULE-SET` (add `no-resolve` to `ip/`).
+Use `DOMAIN-SET` for SukkaW's `domainset/` files, and `RULE-SET` for `non_ip/` and `ip/`.
 
 ### mihomo
 
@@ -112,7 +99,7 @@ rules:
   - MATCH,Proxy
 ```
 
-`format` must follow the file extension and `behavior` must match the directory, otherwise mihomo fails to load the provider:
+`.mrs` is recommended (precompiled, compact, and fast to load). Match `behavior` and `format` to each directory:
 
 | Directory | Files | `behavior` | `format` |
 | --- | --- | --- | --- |
@@ -126,17 +113,15 @@ rules:
 
 For `custom/`, see [`custom/README.md`](custom/README.md) (Chinese).
 
-## Upstreams
+## Upstreams & outputs
 
-| Upstream | License | Handling |
-| --- | --- | --- |
-| [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) | GPL-3.0 | converted + mirrored |
-| [SukkaLab/ruleset.skk.moe](https://github.com/SukkaLab/ruleset.skk.moe) | AGPL-3.0 | mirrored as-is |
-| [Aethersailor/Custom_OpenClash_Rules](https://github.com/Aethersailor/Custom_OpenClash_Rules) | CC-BY-SA-4.0 | mirrored + an adapted copy for each client |
+| Upstream | Handling |
+| --- | --- |
+| [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) | Converted + mirrored |
+| [SukkaLab/ruleset.skk.moe](https://github.com/SukkaLab/ruleset.skk.moe) | Mirrored as-is |
+| [Aethersailor/Custom_OpenClash_Rules](https://github.com/Aethersailor/Custom_OpenClash_Rules) | Mirrored + adapted builds for each client |
 
-## Outputs
-
-All on the `release` branch, laid out as `<upstream>/<dataset>/<format>/`:
+Outputs on `release` follow `<upstream>/<dataset>/<format>/`:
 
 ```text
 metacubex/geosite/{surge,mihomo,mihomo-classical}/   1892 categories
@@ -144,199 +129,79 @@ metacubex/geoip/{surge,mihomo}/                       260 categories
 metacubex/geo-lite-geosite/, geo-lite-geoip/           35 categories
 sukkaw/{surge,mihomo}/{domainset,non_ip,ip}/
 aethersailor/rule/                                    upstream as-is, reference only
-aethersailor/rule-surge/                              Surge-specific build of the .list files
-aethersailor/rule-mihomo/                             mihomo-specific build (same file names)
+aethersailor/rule-surge/                              Surge-adapted build
+aethersailor/rule-mihomo/                             mihomo-adapted build
 custom/{surge,mihomo}/
 ```
 
-`surge/` is for Surge and `mihomo/` for mihomo (geosite uses `behavior: domain`,
-geoip uses `ipcidr`, `mihomo-classical/` uses `classical`).
-
-For Aethersailor, `rule-surge/Custom_Direct_Domain.list` contains domain rules;
-`Custom_Direct_Classical_IP.list` contains IP and port rules for placement after
-all domain rules. The complete `Custom_Direct.list` remains available for older
-configurations.
-
-On ordering: put every domain rule before every IP rule. Once an IP rule is
-evaluated, a DNS lookup happens, and you lose the protection against DNS
-poisoning.
-
-Attribute variants can be used directly, 342 in total: `youtube@ads.conf`,
-`adobe@cn.conf`, `airchina@!cn.conf`. `@` and `!` need no escaping in raw URLs.
+- **Attribute variants**: 342 attribute categories (such as `youtube@ads.conf`, `adobe@cn.conf`, `airchina@!cn.conf`) can be referenced directly; `@` and `!` do not need URL encoding.
+- **Aethersailor builds**: The raw mirror in `rule/` contains entries that clients cannot load directly—use `rule-surge/` or `rule-mihomo/` instead. For Surge, split files (`Custom_Direct_Domain.list` and `Custom_Direct_Classical_IP.list`) are provided alongside the full `Custom_Direct.list` so domain and IP rules can be placed separately.
 
 ## Custom rules
 
-Write one classical source file in `custom/` (domains and IPs mixed). The build
-derives three Surge files (mixed / domain-only / IP-only) and five mihomo files
-(one classical, plus `.yaml` and precompiled `.mrs` for both domain and
-ipcidr), eight in total. See [`custom/README.md`](custom/README.md) (Chinese).
+Write a single classical source file in `custom/` (domains and IPs can be mixed). The build generates 8 outputs: 3 for Surge (mixed / domain-only / IP-only) and 5 for mihomo (classical, plus `.yaml` and `.mrs` for both domain and ipcidr). See [`custom/README.md`](custom/README.md) (Chinese).
 
-On mihomo, `.mrs` is recommended: it's precompiled, loads fast and is small. mrs
-only supports `domain` and `ipcidr`, not `classical` (classical can contain rules
-like `PROCESS-NAME` that cannot be compiled), so referencing only mrs means no
-classical in your config. The trade-off is that `DOMAIN-KEYWORD` cannot be
-expressed on mihomo's domain side and is excluded from the `-domain` outputs.
+Changes under `custom/` trigger `custom.yml`, which rebuilds and updates only `custom/` on `release` within seconds without waiting for the daily sync.
 
-Changes under `custom/` trigger a separate CI workflow (`custom.yml`) that
-rebuilds only the custom rules and replaces `custom/` on `release` in place,
-without pulling upstreams. They are available within seconds; no need to wait
-for the daily build.
+## Build & verification
 
-## Build
+A full local build takes ~34 seconds with no third-party Python dependencies. Compiling `.mrs` requires the `mihomo` binary (`mrs.py` is skipped automatically if it is not installed locally).
 
 ```bash
-python3 scripts/build.py     # sync all upstreams (--only <key> for one, --offline for no network)
-python3 scripts/custom.py    # rebuild custom rules only
-python3 scripts/mrs.py       # compile custom domain/ipcidr outputs to mrs (needs mihomo)
-python3 scripts/verify.py    # syntax / duplicate / lossless gate (--only-custom checks custom/ only)
-python3 scripts/loadcheck.py # load with mihomo and compare rule counts (needs mihomo)
-python3 scripts/surgecheck.py  # re-check with Surge's parser (Macs with Surge only)
+python3 scripts/build.py      # sync upstreams (--only <key>, --offline)
+python3 scripts/custom.py     # rebuild custom rules only
+python3 scripts/mrs.py        # compile custom mrs outputs (requires mihomo)
+python3 scripts/verify.py     # syntax, duplicate, and lossless checks (--only-custom)
+python3 scripts/loadcheck.py  # verify real load counts with mihomo (requires mihomo)
+python3 scripts/surgecheck.py # verify with Surge CLI (macOS with Surge only)
 python3 scripts/guard.py --repo <user>/fly-rule
-pnpm lint                    # ruff + markdownlint
+pnpm lint                     # ruff + markdownlint
 ```
 
-A full build takes about 34 seconds with no third-party Python dependencies
-(mrs needs the `mihomo` binary; CI downloads a pinned version and checksum.
-Without it locally, `mrs.py` is skipped and the rest of the build still runs).
+CI publishes to `release` through two serialized workflows (do not edit `release` directly):
 
-Two CI workflows publish to `release`:
-
-| Workflow | Trigger | What it does |
+| Workflow | Trigger | Action |
 | --- | --- | --- |
-| `build.yml` | daily at 04:30 UTC+8 / upstream-related changes | rebuilds everything and replaces the whole `release` branch |
-| `custom.yml` | changes to `custom/`, `custom.py` or `mrs.py` | replaces only `custom/` on `release` |
+| `build.yml` | Daily at 20:30 UTC (04:30 UTC+8) or upstream-related changes | Full sync and rebuild; skipped if unchanged |
+| `custom.yml` | Changes to `custom/`, `custom.py`, or `mrs.py` | Updates `custom/` on `release` in place |
 
-Both share the `release-publish` concurrency group and run serially, so they
-never overwrite each other's pushes to `release`. Anything edited on `release`
-gets overwritten, so change `main` instead.
+Every publish runs three hard gates: `verify.py` (syntax and count checks), `loadcheck.py` (real mihomo loading), and `guard.py` (blocks publishing if a category disappears or drops by more than 50%). Issues in byte-identical upstream mirrors are logged as warnings without altering upstream content.
 
-## Checks before publishing
-
-- `verify.py` goes file by file: converted outputs must match upstream rule
-  counts, mirrors must be byte-identical, and every line is checked for whether
-  Surge would skip it (the type whitelist was measured with `surge-cli --check`).
-- `loadcheck.py` has mihomo actually load the custom and mirrored rule sets. If
-  it loads fewer rules than the file contains, something was silently dropped.
-- `guard.py` compares against the previous publish and stops it if a category
-  disappears or a rule count drops by more than 50%.
-
-In CI these are hard checks: if one fails, nothing is published. Mirrors are
-byte-identical to upstream and cannot be fixed here, so problems in mirrors
-are only reported as warnings in the CI run summary.
-
-Aethersailor's as-is mirror `rule/` has entries neither client can load and is
-kept for reference only. In Surge, reference `aethersailor/rule-surge/`; in
-mihomo, `aethersailor/rule-mihomo/`. File names match upstream.
-
-Each client has rules the other can't express. Conversion trade-offs:
+Cross-client syntax differences are handled as follows:
 
 | Rule | Surge output | mihomo domain / mrs |
 | --- | --- | --- |
-| `DOMAIN-KEYWORD` | kept | not expressible: excluded for custom; Aethersailor's `*kw*` expanded to domains already in geosite |
-| `DOMAIN-REGEX` (geosite regexp) | unsupported, skipped and noted in the file header | already excluded upstream |
-| `DST-PORT` / `SRC-IP-CIDR` (custom, Aethersailor) | rewritten to `DEST-PORT` / `SRC-IP` | classical unchanged |
-| IPv6 written as `IP-CIDR` (Aethersailor) | rewritten to `IP-CIDR6` | unchanged (mihomo accepts both) |
-
-`surgecheck.py` only runs on a Mac with Surge installed. Run it locally after
-changing conversion logic or upgrading Surge, to make sure the whitelist hasn't
-changed.
+| `DOMAIN-KEYWORD` | Kept | Unsupported: excluded from custom; Aethersailor `*kw*` expanded via geosite |
+| `DOMAIN-REGEX` (geosite) | Unsupported, skipped and noted in header | Excluded upstream |
+| `DST-PORT` / `SRC-IP-CIDR` | Rewritten to `DEST-PORT` / `SRC-IP` | Kept in classical |
+| IPv6 written as `IP-CIDR` | Rewritten to `IP-CIDR6` | Kept as-is (mihomo accepts both) |
 
 ## FAQ
 
-### Does MetaCubeX meta-rules-dat have a Surge format?
-
-Not upstream. This project converts `geo/geosite/classical/` and `geo/geoip/`
-into Surge `RULE-SET` files under `metacubex/*/surge/`, named after the upstream
-categories (`cn.conf`, `geolocation-!cn.conf`, `youtube@ads.conf`, …). Each file
-header records the upstream path, upstream commit and rule count;
-`DOMAIN-REGEX` rules, which Surge doesn't support, are skipped and counted in
-the header.
-
-### How often is it updated?
-
-`build.yml` syncs all upstreams daily at 20:30 UTC (04:30 UTC+8) and skips
-publishing when nothing changed. Changes to `custom/` are published separately
-by `custom.yml` within seconds.
-
-### Should mihomo use `.mrs`, `.yaml` or `.list`?
-
-Prefer `.mrs`: precompiled, fast to load, small. `.yaml` and `.list` hold the
-same rules and are handy when you want to read them. For `DOMAIN-KEYWORD` and
-other non-domain / non-IP rules, use classical (`mihomo-classical/`).
-
-### Why doesn't a rule work in Surge, or why does it trigger DNS resolution?
-
-Check the order: every domain rule (`DOMAIN-SET` / geosite `RULE-SET`) must come
-before every IP rule, and IP rule sets need `no-resolve`. For Aethersailor rules
-in Surge, reference `aethersailor/rule-surge/`, not the as-is mirror
-`aethersailor/rule/`.
-
-### Can I fork it and add my own rules?
-
-Yes. Write classical source files in `custom/` (see
-[`custom/README.md`](custom/README.md)), enable Actions in your fork, and
-replace `hoobnn` in the URLs with your username. Follow the upstream licenses
-below.
-
 ### How is this different from using upstream directly?
 
-If you only use mihomo and only need MetaCubeX rules, use
-[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)
-directly; you don't need this project. Use this one when you need MetaCubeX
-rules in Surge format, or want Surge and mihomo to share one rule set with one
-URL pattern and pre-publish checks.
+If you only use mihomo and only need MetaCubeX rules, reference [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) directly. Use this repository if you need MetaCubeX in Surge format, or want Surge and mihomo to share one rule set with pre-publish checks.
 
 ### Does it support sing-box or OpenClash?
 
-No sing-box format; this project only handles Surge and mihomo. OpenClash uses
-the mihomo (Meta) core, so reference rules with the mihomo `rule-providers`
-syntax above; for Aethersailor's rules use `aethersailor/rule-mihomo/`.
+No sing-box format is provided. OpenClash uses the mihomo core and works with the mihomo configuration above (use `aethersailor/rule-mihomo/` for Aethersailor rules).
+
+### Can I fork it to add my own rules?
+
+Yes. Add classical source files under `custom/` (see [`custom/README.md`](custom/README.md)), enable GitHub Actions in your fork, and replace `hoobnn` in the URLs with your GitHub username.
 
 ## Disclaimer
 
-- This project provides rule data only. It does not provide any proxy service,
-  servers, subscriptions or client software.
-- No warranty. Rules may be outdated, misclassify, or break connections; use
-  at your own risk. The author is not liable for any loss, including but not
-  limited to network outages, blocked services, or data loss.
-- Check your proxy provider's terms. Some providers state that using third-party
-  rule files waives their SLA and technical support. Read your terms first.
-- The rule data contains no circumvention technology. This project is only
-  classification data about which domains belong to which service; it neither
-  asserts nor instructs how any traffic should be handled; policy mapping is
-  entirely up to your configuration.
-- Follow local law. This project is for learning and researching traffic
-  routing only, and must not be used for any purpose that breaks the laws or
-  regulations of your country or region. Your jurisdiction may regulate network
-  traffic forwarding; compliance is your own responsibility, and the author is
-  not responsible for how you use it or the consequences.
+This repository only aggregates and converts publicly available routing rule data; it does not provide proxy services, servers, or client software. Rules are provided as-is without warranty of accuracy or freshness, and you are responsible for your own usage and compliance.
 
-If any upstream author considers the way this project mirrors their work
-inappropriate, please open an issue and the corresponding part will be
-removed promptly.
+If an upstream author considers the mirroring here inappropriate, please open an issue and the relevant content will be removed promptly.
 
 ## License
 
-### This repository
+This repository is licensed under [AGPL-3.0](LICENSE).
 
-[AGPL-3.0](LICENSE). The repository redistributes SukkaW's AGPL-3.0 content,
-and that license is copyleft, so the whole repository has to use AGPL-3.0 too.
+Upstream rules remain the copyright of their respective authors. Converted outputs retain the source repository and upstream commit in their headers and follow their original licenses:
 
-Copyright in upstream content belongs to its original authors. This project only
-converts formats and mirrors, and claims no rights. Every converted file header
-records the source repository and upstream commit.
-
-### Upstream licenses
-
-| Upstream | License | Requirements |
-| --- | --- | --- |
-| MetaCubeX/meta-rules-dat | GPL-3.0 | attribution, keep the license, derivatives open-sourced under the same license |
-| SukkaLab/ruleset.skk.moe | AGPL-3.0 | same as above, and providing it as a network service also requires releasing source |
-| Aethersailor/Custom_OpenClash_Rules | CC-BY-SA-4.0 | attribution, share-alike |
-
-Exception: SukkaW's `sukkaw/surge/ip/china_ip.conf` and
-`sukkaw/mihomo/ip/china_ip.txt` are licensed CC BY-SA 2.0 per their
-author's statement, not AGPL-3.0.
-
-SukkaW's README explicitly welcomes mirrors and asks that they sync from
-`SukkaLab/ruleset.skk.moe`, which is exactly how this project mirrors it.
+- [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat): GPL-3.0
+- [SukkaLab/ruleset.skk.moe](https://github.com/SukkaLab/ruleset.skk.moe): AGPL-3.0 (`china_ip.conf` / `china_ip.txt` are licensed under CC BY-SA 2.0 per upstream)
+- [Aethersailor/Custom_OpenClash_Rules](https://github.com/Aethersailor/Custom_OpenClash_Rules): CC-BY-SA-4.0

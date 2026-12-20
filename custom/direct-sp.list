@@ -1,38 +1,50 @@
+# 自有域名，含中转主机
 DOMAIN-SUFFIX,ikuyu.com
 DOMAIN-SUFFIX,triotea.com
 
-# ebopark 国内停车服务（SukkaW IP 规则全带 no-resolve，不加会落兜底走美国出口）
+# ebopark 停车服务
 DOMAIN-SUFFIX,ebopark.com
 
 # 四川观察
 DOMAIN-SUFFIX,scgczm.com
 
-# 京东动态子域名
+# 京东使用随机子域名，按后缀匹配
 DOMAIN-SUFFIX,jddebug.com
 
-# 国内创作、品牌服务、媒体与赛事网站
+# 小云雀 AI 创作
 DOMAIN-SUFFIX,xiaoyunque.com
+
+# 品牌在 AI 搜索中的可见度服务（极欧、移山、清蓝）
 DOMAIN-SUFFIX,jiougeo.com
 DOMAIN-SUFFIX,geokeji.com
 DOMAIN-SUFFIX,pureblueai.com
+
+# 观媒网与黑练赛事
 DOMAIN-SUFFIX,guan.media
 DOMAIN-SUFFIX,heilianapp.com
 
 # TCL 电视应用下载
 DOMAIN,dl-tclapp.appstorehuan.com
 
-# 国内广告 SDK 和素材，仅直连已核对的主机
+# 国内广告 SDK 和素材仅匹配已核实的主机
+# 快手广告素材
 DOMAIN,p1-lm.adukwai.com
 DOMAIN,p4-lm.adukwai.com
 DOMAIN,v4-lm.adukwai.com
 DOMAIN,p66-ad.adkwai.com
+
+# 优比客思广告服务
 DOMAIN,dsp-creative.ubixioe.com
 DOMAIN,md-data-u1.ubixioe.com
 DOMAIN,entry-su1.ubixioe.com
 DOMAIN,md-cfg-u1.ubixioe.com
 DOMAIN,adx-cfg-u1.ubixioe.com
+
+# 美数与倍孜广告 SDK
 DOMAIN,sdk.1rtb.net
 DOMAIN,cdn.1rtb.com
 DOMAIN,sdk.beizi.biz
+
+# MediaV 广告归因
 DOMAIN,cm.mediav.com
 DOMAIN,ckmap.mediav.com

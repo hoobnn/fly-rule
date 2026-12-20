@@ -1,12 +1,4 @@
-# 苹果推送（APNs）
-#
-# 策略组名不写在这里 —— 规则集只描述「哪些流量属于苹果推送」，
-# 指向哪个策略由你的配置决定（见 custom/README.md）。
-# no-resolve 同理，是引用时在配置里加的参数。
-#
-# IP 段只覆盖 APNs 接入点，不用 17.0.0.0/8 那种整段写法，
-# 避免把 iCloud、App Store 等苹果其他服务的流量也匹配进来。
-
+# 苹果推送（APNs），含中国区接入域名
 DOMAIN-SUFFIX,push.apple.com
 DOMAIN-SUFFIX,push.apple.com.cn
 
@@ -15,6 +7,7 @@ DOMAIN-SUFFIX,courier-push-apple.com.akadns.net
 DOMAIN-SUFFIX,courier2-push-apple.com.akadns.net
 DOMAIN-SUFFIX,push-apple.com.akadns.net
 
+# 仅匹配推送接入网段，避免用 17.0.0.0/8 覆盖 iCloud 和 App Store
 IP-CIDR,17.249.0.0/16
 IP-CIDR,17.252.0.0/16
 IP-CIDR,17.57.144.0/22
