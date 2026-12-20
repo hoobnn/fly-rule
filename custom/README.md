@@ -33,7 +33,7 @@ Surge 的 `DEST-PORT`、`SRC-IP`（Surge 不认前者，会当非法行跳过）
 
 当前仓库中的业务补充规则包括 `ai-proxy.list`、`apple-push.list`、
 `direct-sp.list`、`download-direct.list`、`download-exclude.list`、
-`fakeip-bypass.list` 和 `microsoft-dev.list`。例如 `ai-proxy.list` 维护
+`fake-ip-filter.list`、`fakeip-bypass.list` 和 `microsoft-dev.list`。例如 `ai-proxy.list` 维护
 未被上游 OpenAI 分类收录、但仍应按 AI 业务分流的精确域名。客户端配置应引用它
 生成的 `custom/surge/` 或 `custom/mihomo/` 产物，不要在客户端配置里重复手写。
 
