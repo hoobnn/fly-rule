@@ -8,6 +8,10 @@
 - 单个类别条数暴跌
 - 总条数暴跌
 
+域名类别条数暴跌时再看覆盖面：上游常做去重（已有 DOMAIN-SUFFIX,adobe.com 就删掉
+各个 *.adobe.com），条数腰斩但匹配范围没变，这种不拦。只认新旧两版都有的规则
+作覆盖依据，上游新塞一条 DOMAIN-SUFFIX,com 不能算「覆盖」了被删的规则。
+
 误报时用 --allow-shrink 放行（上游确实做了大改动的情况）。
 """
 
@@ -17,13 +21,14 @@ import argparse
 import json
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
 # 上一次发布的报告，从 release 分支取
-BASELINE_URL = "https://raw.githubusercontent.com/{repo}/release/build-report.json"
+RELEASE_URL = "https://raw.githubusercontent.com/{repo}/release/{path}"
 
 
 def load_baseline(repo: str, path: Path | None) -> dict | None:
@@ -32,7 +37,7 @@ def load_baseline(repo: str, path: Path | None) -> dict | None:
             print(f"基线文件不存在: {path}", file=sys.stderr)
             return None
         return json.loads(path.read_text(encoding="utf-8"))
-    url = BASELINE_URL.format(repo=repo)
+    url = RELEASE_URL.format(repo=repo, path="build-report.json")
     try:
         with urllib.request.urlopen(url, timeout=60) as r:
             return json.loads(r.read().decode("utf-8"))
@@ -45,6 +50,44 @@ def load_baseline(repo: str, path: Path | None) -> dict | None:
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
         print(f"拉取基线失败: {e}", file=sys.stderr)
         return None
+
+
+def rule_set(text: str) -> set[str]:
+    return {l for l in text.splitlines() if l and not l.startswith("#")}
+
+
+def uncovered(old: set[str], new: set[str]) -> int:
+    """旧规则里有多少条不再被匹配（既不在新版里，也不被保留下来的规则覆盖）。"""
+    kept = [r.partition(",") for r in old & new]
+    suffixes = {v for kind, _, v in kept if kind == "DOMAIN-SUFFIX"}
+    keywords = [v for kind, _, v in kept if kind == "DOMAIN-KEYWORD"]
+
+    def covered(rule: str) -> bool:
+        kind, _, value = rule.partition(",")
+        if kind in ("DOMAIN", "DOMAIN-SUFFIX"):
+            labels = value.split(".")
+            if any(".".join(labels[i:]) in suffixes for i in range(len(labels))):
+                return True
+        return any(k in value for k in keywords)
+
+    return sum(not covered(r) for r in old - new)
+
+
+def lost_rules(repo: str, dist: Path, cat: str) -> int | None:
+    """与上次发布的 Surge 产物比，返回实际丢失的条数；没法比时返回 None。"""
+    source, dataset, name = cat.split("/", 2)
+    rel = f"{source}/{dataset}/surge/{name}.conf"
+    path = dist / rel
+    if not repo or not path.is_file():
+        return None
+    url = RELEASE_URL.format(repo=repo, path=urllib.parse.quote(rel))
+    try:
+        with urllib.request.urlopen(url, timeout=60) as r:
+            old = rule_set(r.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError) as e:
+        print(f"拉取 {rel} 基线失败，按条数判断: {e}", file=sys.stderr)
+        return None
+    return uncovered(old, rule_set(path.read_text(encoding="utf-8")))
 
 
 def main() -> int:
@@ -110,6 +153,10 @@ def main() -> int:
             continue
         drop = (was - now[cat]) / was
         if drop > a.max_drop:
+            lost = lost_rules(a.repo, a.dist, cat)
+            if lost is not None and lost / was <= a.max_drop:
+                print(f"{cat} {was}->{now[cat]}，实际丢失 {lost} 条，其余为去重，放行")
+                continue
             shrunk.append(f"{cat} {was}->{now[cat]} (-{drop * 100:.0f}%)")
     if shrunk:
         shrunk.sort()
