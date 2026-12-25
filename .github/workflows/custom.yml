@@ -34,16 +34,6 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Lint Python (ruff)
-        uses: astral-sh/ruff-action@v4.1.0
-        with:
-          args: check --output-format=github
-
-      - name: Check Python formatting (ruff)
-        uses: astral-sh/ruff-action@v4.1.0
-        with:
-          args: format --check
-
       # mrs 是 mihomo 自己的预编译二进制格式，只能由 mihomo convert-ruleset
       # 生成，没有纯 Python 实现。版本钉死，好让产物可复现；升级时改这里。
       - name: Install mihomo (for mrs)
@@ -86,25 +76,25 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          staging=$(mktemp -d)
-          cp -R dist/custom/. "$staging/"
-
           # release 是孤儿分支，但这里必须在它已有内容上增量改，
-          # 否则会把三个上游的产物一并删掉。
-          git fetch origin release
-          git checkout -f -B release FETCH_HEAD
+          # 否则会把三个上游的产物一并删掉。只替换顶层的 custom 子树，
+          # 其余目录沿用原 tree，因此不必下载和检出那一万多个文件。
+          git fetch -q --depth 1 --filter=blob:none origin release
+          parent=$(git rev-parse FETCH_HEAD)
 
-          rm -rf custom
-          mkdir custom
-          cp -R "$staging/." custom/
-          rm -rf "$staging"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/custom.index"
+          git --work-tree=dist/custom add -A
+          custom=$(git write-tree)
 
-          git add -A custom
+          tree=$({
+            git ls-tree "$parent" | awk -F'\t' '$2 != "custom"'
+            printf '040000 tree %s\tcustom\n' "$custom"
+          } | git mktree --missing)
 
-          if git diff --cached --quiet; then
+          if [ "$tree" = "$(git rev-parse "$parent^{tree}")" ]; then
             echo "custom/ 无变化，跳过发布"
             exit 0
           fi
 
-          git commit -q -m "build(custom): $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push origin release
+          commit=$(git commit-tree "$tree" -p "$parent" -m "build(custom): $(date -u +%Y-%m-%dT%H:%MZ)")
+          git push origin "$commit:refs/heads/release"

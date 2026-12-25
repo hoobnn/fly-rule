@@ -1,0 +1,41 @@
+name: Lint
+
+# 只检查仓库自身的代码与文档，与上游数据无关，所以不放进每日构建。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+
+      # ruff-action 自 v4 起是 immutable release，只发精确版本，
+      # 没有 v4 这样的浮动大版本标签，升级时需要手动改这里。
+      - name: Lint Python (ruff)
+        uses: astral-sh/ruff-action@v4.1.0
+        with:
+          args: check --output-format=github
+
+      - name: Check Python formatting (ruff)
+        uses: astral-sh/ruff-action@v4.1.0
+        with:
+          args: format --check
+
+  markdown:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint Markdown
+        run: pnpm exec markdownlint-cli2

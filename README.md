@@ -145,7 +145,7 @@ custom/{surge,mihomo}/
 
 ## 构建与校验
 
-本地全量构建约 34 秒，不依赖第三方 Python 包；编译 `.mrs` 需要 `mihomo` 可执行文件（本地未安装时 `mrs.py` 会自动跳过）。
+本地全量构建约 15 秒，不依赖第三方 Python 包；编译 `.mrs` 需要 `mihomo` 可执行文件（本地未安装时 `mrs.py` 会自动跳过）。
 
 ```bash
 python3 scripts/build.py      # 同步上游（支持 --only <key>、--offline）
@@ -165,7 +165,9 @@ CI 通过两个串行 workflow 发布到 `release` 分支（请勿直接修改 `
 | `build.yml` | 每天北京时间 04:30（UTC 20:30）或上游相关改动 | 全量同步并更新 `release`，无变化则跳过 |
 | `custom.yml` | `custom/`、`custom.py` 或 `mrs.py` 改动 | 仅替换 `release` 中的 `custom/` |
 
-每次发布前都会执行三项强制门禁：`verify.py`（条数与语法检查）、`loadcheck.py`（mihomo 实载核对）和 `guard.py`（防止类别消失或条数骤降超过 50%）。原样镜像若存在上游问题仅告警记录，不作篡改。
+代码与文档检查（ruff、markdownlint）由 `lint.yml` 在推送 `main` 时单独执行，不阻塞发布。
+
+每次发布前都会执行三项强制门禁：`verify.py`（条数与语法检查）、`loadcheck.py`（mihomo 实载核对）和 `guard.py`（防止类别消失或条数骤降超过 50%；域名规则仅因去重变少、匹配范围不变时放行）。原样镜像若存在上游问题仅告警记录，不作篡改。
 
 双端语法差异的转换处理如下：
 

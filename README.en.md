@@ -145,7 +145,7 @@ Changes under `custom/` trigger `custom.yml`, which rebuilds and updates only `c
 
 ## Build & verification
 
-A full local build takes ~34 seconds with no third-party Python dependencies. Compiling `.mrs` requires the `mihomo` binary (`mrs.py` is skipped automatically if it is not installed locally).
+A full local build takes ~15 seconds with no third-party Python dependencies. Compiling `.mrs` requires the `mihomo` binary (`mrs.py` is skipped automatically if it is not installed locally).
 
 ```bash
 python3 scripts/build.py      # sync upstreams (--only <key>, --offline)
@@ -165,7 +165,9 @@ CI publishes to `release` through two serialized workflows (do not edit `release
 | `build.yml` | Daily at 20:30 UTC (04:30 UTC+8) or upstream-related changes | Full sync and rebuild; skipped if unchanged |
 | `custom.yml` | Changes to `custom/`, `custom.py`, or `mrs.py` | Updates `custom/` on `release` in place |
 
-Every publish runs three hard gates: `verify.py` (syntax and count checks), `loadcheck.py` (real mihomo loading), and `guard.py` (blocks publishing if a category disappears or drops by more than 50%). Issues in byte-identical upstream mirrors are logged as warnings without altering upstream content.
+Code and docs linting (ruff, markdownlint) runs separately in `lint.yml` on pushes to `main` and does not block publishing.
+
+Every publish runs three hard gates: `verify.py` (syntax and count checks), `loadcheck.py` (real mihomo loading), and `guard.py` (blocks publishing if a category disappears or drops by more than 50%; domain lists that only shrank through deduplication, with unchanged coverage, are allowed). Issues in byte-identical upstream mirrors are logged as warnings without altering upstream content.
 
 Cross-client syntax differences are handled as follows:
 

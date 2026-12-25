@@ -12,6 +12,11 @@ on:
       - "scripts/custom.py"
       - "scripts/mrs.py"
       - ".github/workflows/custom.yml"
+      - ".github/workflows/lint.yml"
+      # 只用于 lint / commitlint 的 Node 依赖，不影响产物
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
   workflow_dispatch:
     inputs:
       allow_shrink:
@@ -40,29 +45,6 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-
-      # ruff-action 自 v4 起是 immutable release，只发精确版本，
-      # 没有 v4 这样的浮动大版本标签，升级时需要手动改这里。
-      - name: Lint Python (ruff)
-        uses: astral-sh/ruff-action@v4.1.0
-        with:
-          args: check --output-format=github
-
-      - name: Check Python formatting (ruff)
-        uses: astral-sh/ruff-action@v4.1.0
-        with:
-          args: format --check
-
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "22"
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-
-      - name: Lint Markdown
-        run: pnpm exec markdownlint-cli2
 
       # mrs 是 mihomo 自己的预编译二进制格式，只能由 mihomo convert-ruleset
       # 生成，没有纯 Python 实现。版本钉死，好让产物可复现；升级时改这里。
@@ -103,6 +85,7 @@ jobs:
       # release 是孤儿分支，只存产物，每次发布都是一个新的根提交，
       # 不与 main 共享历史、也不累积历史（同 MetaCubeX 的 meta、
       # Loyalsoldier 的 release 分支做法）。
+      # 用独立索引直接从 dist/ 生成提交，不切分支、不来回复制文件。
       - name: Publish to release branch
         if: github.ref == 'refs/heads/main'
         run: |
@@ -111,37 +94,29 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # 多上游：提交信息里带上每个上游的 commit
-          revs=$(python scripts/revs.py dist/build-report.json)
+          # 先取回当前 release，push 时只上传有变化的对象，不必每次全量上传。
+          # 首次发布时分支还不存在，取不到就全量推。
+          old_tree=""
+          if git fetch -q --depth 1 origin release; then
+            old_tree=$(git rev-parse 'FETCH_HEAD^{tree}')
+          fi
 
-          # 把产物挪到仓库外，避免 clean 时被一并删除
-          staging=$(mktemp -d)
-          cp -R dist/. "$staging/"
-
-          git checkout --orphan release-tmp
-          git reset --hard          # 清空索引与工作区（已跟踪文件）
-          # .work 里是上游的完整克隆，本身是 git 仓库。git clean 不加 -ff
-          # 不会删嵌套仓库，残留下来会被 git add 成 gitlink（模式 160000），
-          # 让 release 带上三个无法解析的子模块。这里先显式删掉。
-          rm -rf .work
-          git clean -fdx -e .git    # 清掉其余未跟踪文件与忽略项
-
-          cp -R "$staging/." .
-          rm -rf "$staging"
-
-          git add -A
+          export GIT_INDEX_FILE="$RUNNER_TEMP/release.index"
+          git --work-tree=dist add -A
 
           # 兜底：产物里不该有任何 gitlink（嵌套仓库残留）
-          if git ls-files -s | grep -q '^160000'; then
-            echo "产物含 gitlink，拒绝发布:" >&2
-            git ls-files -s | grep '^160000' >&2
+          if git ls-files -s | grep '^160000' >&2; then
+            echo "产物含 gitlink，拒绝发布" >&2
             exit 1
           fi
 
-          if git diff --cached --quiet; then
+          tree=$(git write-tree)
+          if [ "$tree" = "$old_tree" ]; then
             echo "内容无变化，跳过发布"
             exit 0
           fi
-          git commit -q -m "build: ${revs} ($(date -u +%Y-%m-%dT%H:%MZ))"
-          git branch -M release-tmp release
-          git push -f origin release
+
+          # 多上游：提交信息里带上每个上游的 commit
+          revs=$(python scripts/revs.py dist/build-report.json)
+          commit=$(git commit-tree "$tree" -m "build: ${revs} ($(date -u +%Y-%m-%dT%H:%MZ))")
+          git push -f origin "$commit:refs/heads/release"

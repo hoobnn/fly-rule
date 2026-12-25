@@ -37,6 +37,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -59,7 +60,11 @@ def run(cmd, *, check: bool = True, **kw):
 
 
 def sync(src: dict, offline: bool) -> str:
-    """稀疏克隆上游，只检出配置里声明的数据集路径。"""
+    """浅克隆上游，只检出配置里声明的数据集路径。
+
+    不用 --filter=blob:none：检出时再补拉上万个 blob，服务端逐个打包，
+    metacubex 实测比一次拉全整个快照慢一倍（约 23s 对 11s）。
+    """
     dest = WORK / src["key"]
     paths = sorted({d["path"] for d in src["datasets"]})
     for d in src["datasets"]:
@@ -95,7 +100,6 @@ def sync(src: dict, offline: bool) -> str:
                 "1",
                 "--branch",
                 src["branch"],
-                "--filter=blob:none",
                 "--no-checkout",
                 src["repo"],
                 str(dest),
@@ -547,9 +551,12 @@ def main() -> int:
         shutil.rmtree(a.dist)
     a.dist.mkdir(parents=True)
 
+    # 拉取是纯网络等待，各上游并行；转换仍按配置顺序，后面的上游会用到前面的
+    with ThreadPoolExecutor(max_workers=len(sources)) as pool:
+        revs = list(pool.map(lambda s: sync(s, a.offline), sources))
+
     report_sources = []
-    for src in sources:
-        rev = sync(src, a.offline)
+    for src, rev in zip(sources, revs, strict=True):
         datasets = [
             build_dataset(src, ds, rev, a.dist, a.no_mirror) for ds in src["datasets"]
         ]
