@@ -1,0 +1,6 @@
+# ai-proxy-domain
+# 由 fly-rule 自 custom/ai-proxy.list 生成，请勿手工编辑
+# 规则数: 1
+# mihomo 引用时须写 behavior: domain，写错会整表静默丢弃
+payload:
+  - 'openaipublic.blob.core.windows.net'
