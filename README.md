@@ -14,7 +14,7 @@
 
 </div>
 
-MetaCubeX 上游不提供 Surge 格式，各家规则的 URL 与写法也不统一。本项目负责格式转换、多源汇总与发布前校验，让 Surge 和 mihomo 共用同一套规则：
+**fly-rule** 是一套免费开源（AGPL-3.0）的分流规则集，面向 Surge 以及所有基于 mihomo（Clash Meta）内核的客户端。MetaCubeX 上游不提供 Surge 格式，各家规则的 URL 与写法也不统一；本项目负责格式转换、多源汇总与发布前校验，让 Surge 和 mihomo 共用同一套规则：
 
 - **统一来源**：将 MetaCubeX、SukkaW、Aethersailor 汇总到同一 `release` 分支，每日自动同步。
 - **双端适配**：MetaCubeX 的 geosite / geoip 全部转为 Surge `RULE-SET`；mihomo 提供 `.mrs`、`.yaml`、`.list` 三种格式；Aethersailor 分别提供双端可用版本。
@@ -124,9 +124,9 @@ rules:
 `release` 分支的目录结构为 `<上游>/<数据集>/<格式>/`：
 
 ```text
-metacubex/geosite/{surge,mihomo,mihomo-classical}/   1892 类
-metacubex/geoip/{surge,mihomo}/                       260 类
-metacubex/geo-lite-geosite/, geo-lite-geoip/           35 类
+metacubex/geosite/{surge,mihomo,mihomo-classical}/   1800+ 类
+metacubex/geoip/{surge,mihomo}/                       260+ 类
+metacubex/geo-lite-geosite/, geo-lite-geoip/           30+ 类
 sukkaw/{surge,mihomo}/{domainset,non_ip,ip}/
 aethersailor/rule/                                    上游原样，仅供对照
 aethersailor/rule-surge/                              Surge 适配版
@@ -134,7 +134,7 @@ aethersailor/rule-mihomo/                             mihomo 适配版
 custom/{surge,mihomo}/
 ```
 
-- **属性变体**：支持直接引用 342 个带属性类别，如 `youtube@ads.conf`、`adobe@cn.conf`、`airchina@!cn.conf`，URL 中的 `@` 和 `!` 无需转义。
+- **属性变体**：支持直接引用 340+ 个带属性类别，如 `youtube@ads.conf`、`adobe@cn.conf`、`airchina@!cn.conf`，URL 中的 `@` 和 `!` 无需转义。
 - **Aethersailor 适配**：原样镜像 `rule/` 中包含部分客户端不兼容的条目，请按端选用 `rule-surge/` 或 `rule-mihomo/`。Surge 侧额外提供拆分的 `Custom_Direct_Domain.list` 与 `Custom_Direct_Classical_IP.list`，方便将域名与 IP 规则分开放置；完整版 `Custom_Direct.list` 仍予保留。
 
 ## 自定义规则
@@ -184,9 +184,15 @@ CI 通过两个串行 workflow 发布到 `release` 分支（请勿直接修改 `
 
 如果只用 mihomo 且只需要 MetaCubeX 规则，直接引用 [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) 即可。需要 Surge 格式的 MetaCubeX 规则，或希望 Surge 与 mihomo 共用一套规则与发布校验时，更适合用本项目。
 
-### 支持 sing-box 或 OpenClash 吗？
+### 支持哪些客户端？
 
-不提供 sing-box 格式。OpenClash 使用 mihomo 内核，可直接按上文 mihomo 方式引用（Aethersailor 规则请使用 `aethersailor/rule-mihomo/`）。
+- **Surge**：直接使用各目录下的 `surge/`、`rule-surge/` 产物。
+- **mihomo（Clash Meta）内核客户端**：OpenClash、Clash Verge Rev、Mihomo Party、FlClash 等均可按上文 mihomo 方式引用（Aethersailor 规则请使用 `aethersailor/rule-mihomo/`）。
+- **其他客户端**：不提供 sing-box 格式，也不针对 Stash、Shadowrocket、Quantumult X 单独适配。
+
+### 为什么 IP 规则要放在域名规则后面并加 `no-resolve`？
+
+规则按自上而下的顺序匹配。如果在域名规则之前遇到 IP 规则，或不加 `no-resolve`，客户端会先在本地对域名发起 DNS 解析，容易触发 DNS 污染或额外延迟。把域名规则放前面、IP 规则加 `no-resolve` 可以避免这个问题。
 
 ### 如何 fork 后添加自己的规则？
 

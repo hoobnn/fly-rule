@@ -14,7 +14,7 @@ Routing rules for Surge and mihomo (Clash Meta / OpenClash), aggregated from Met
 
 </div>
 
-MetaCubeX does not publish Surge-compatible rules, and upstream rule sets use different formats and URLs. This repository handles format conversion, aggregation, and pre-publish validation so Surge and mihomo can share one consistent rule set:
+**fly-rule** is a free, open-source (AGPL-3.0) routing rule set for Surge and mihomo (Clash Meta) clients. MetaCubeX does not publish Surge-compatible rules, and upstream rule sets use different formats and URLs; this repository handles format conversion, aggregation, and pre-publish validation so Surge and mihomo can share one consistent rule set:
 
 - **Single source**: Collects MetaCubeX, SukkaW, and Aethersailor on one `release` branch with daily automated syncs.
 - **Dual-client outputs**: Converts all MetaCubeX geosite / geoip categories to Surge `RULE-SET`, provides `.mrs`, `.yaml`, and `.list` for mihomo, and ships client-adapted builds for Aethersailor.
@@ -124,9 +124,9 @@ For `custom/`, see [`custom/README.md`](custom/README.md) (Chinese).
 Outputs on `release` follow `<upstream>/<dataset>/<format>/`:
 
 ```text
-metacubex/geosite/{surge,mihomo,mihomo-classical}/   1892 categories
-metacubex/geoip/{surge,mihomo}/                       260 categories
-metacubex/geo-lite-geosite/, geo-lite-geoip/           35 categories
+metacubex/geosite/{surge,mihomo,mihomo-classical}/   1800+ categories
+metacubex/geoip/{surge,mihomo}/                       260+ categories
+metacubex/geo-lite-geosite/, geo-lite-geoip/           30+ categories
 sukkaw/{surge,mihomo}/{domainset,non_ip,ip}/
 aethersailor/rule/                                    upstream as-is, reference only
 aethersailor/rule-surge/                              Surge-adapted build
@@ -134,7 +134,7 @@ aethersailor/rule-mihomo/                             mihomo-adapted build
 custom/{surge,mihomo}/
 ```
 
-- **Attribute variants**: 342 attribute categories (such as `youtube@ads.conf`, `adobe@cn.conf`, `airchina@!cn.conf`) can be referenced directly; `@` and `!` do not need URL encoding.
+- **Attribute variants**: 340+ attribute categories (such as `youtube@ads.conf`, `adobe@cn.conf`, `airchina@!cn.conf`) can be referenced directly; `@` and `!` do not need URL encoding.
 - **Aethersailor builds**: The raw mirror in `rule/` contains entries that clients cannot load directly—use `rule-surge/` or `rule-mihomo/` instead. For Surge, split files (`Custom_Direct_Domain.list` and `Custom_Direct_Classical_IP.list`) are provided alongside the full `Custom_Direct.list` so domain and IP rules can be placed separately.
 
 ## Custom rules
@@ -184,13 +184,19 @@ Cross-client syntax differences are handled as follows:
 
 If you only use mihomo and only need MetaCubeX rules, reference [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) directly. Use this repository if you need MetaCubeX in Surge format, or want Surge and mihomo to share one rule set with pre-publish checks.
 
-### Does it support sing-box or OpenClash?
+### Which clients are supported?
 
-No sing-box format is provided. OpenClash uses the mihomo core and works with the mihomo configuration above (use `aethersailor/rule-mihomo/` for Aethersailor rules).
+- **Surge**: use the `surge/` and `rule-surge/` outputs directly.
+- **mihomo (Clash Meta) clients**: OpenClash, Clash Verge Rev, Mihomo Party, FlClash, and other mihomo-based clients all work with the mihomo configuration above (use `aethersailor/rule-mihomo/` for Aethersailor rules).
+- **Other clients**: sing-box format is not provided, and Stash, Shadowrocket, and Quantumult X are not separately adapted.
+
+### Why should IP rules go after domain rules with `no-resolve`?
+
+Rules match top to bottom. If an IP rule appears before domain rules—or without `no-resolve`—the client resolves the domain locally first, which can cause DNS leaks or extra latency. Putting domain rules first and adding `no-resolve` to IP rules avoids this.
 
 ### Can I fork it to add my own rules?
 
-Yes. Add classical source files under `custom/` (see [`custom/README.md`](custom/README.md)), enable GitHub Actions in your fork, and replace `hoobnn` in the URLs with your GitHub username.
+Yes. Add classical source files under `custom/` (see [`custom/README.md`](custom/README.md) (Chinese)), enable GitHub Actions in your fork, and replace `hoobnn` in the URLs with your GitHub username.
 
 ## Disclaimer
 
