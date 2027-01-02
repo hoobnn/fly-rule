@@ -1,0 +1,16 @@
+#########################################
+# Sukka's Ruleset - CDN
+# Last Updated: 2026-12-17T15:29:00.464Z
+# Size: 3
+# License: AGPL 3.0
+# Homepage: https://ruleset.skk.moe
+# GitHub: https://github.com/SukkaW/Surge
+#
+# This file contains CDN IP addresses for object storage and static assets CDN.
+#
+# $content-hash-v1$:El8ucL7AsWyC8zczB5964C6t1cK5OJlCs3arnv8wPLI$
+#########################################
+IP-CIDR,162.159.200.1/32
+IP-CIDR,162.159.200.123/32
+IP-CIDR,185.199.108.0/22
+################## EOF ##################

@@ -1,0 +1,14 @@
+#########################################
+# Sukka's Ruleset - GitLab
+# Last Updated: 2026-12-17T15:29:00.429Z
+# Size: 1
+# License: AGPL 3.0
+# Homepage: https://ruleset.skk.moe
+# GitHub: https://github.com/SukkaW/Surge
+#
+# GitLab forbids usage from CN, HK, MO. This file contains ruleset for GitLab.
+#
+# $content-hash-v1$:r31O_iWoScjzgIQIf7bEZx6e6tBew5fRJe4lKmITCr8$
+#########################################
+DOMAIN-SUFFIX,gitlab.com
+################## EOF ##################

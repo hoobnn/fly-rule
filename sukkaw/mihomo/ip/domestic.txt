@@ -1,0 +1,15 @@
+#########################################
+# Sukka's Ruleset - Mainland China Supplement CIDR
+# Last Updated: 2026-12-17T15:29:00.468Z
+# Size: 2
+# License: AGPL 3.0
+# Homepage: https://ruleset.skk.moe
+# GitHub: https://github.com/SukkaW/Surge
+#
+# This file contains IPs broadcast inside Mainland China.
+#
+# $content-hash-v1$:ffXLbo4I2B8DQKqKBL2URyiMp7J3KDFdWNVaC8ZcCH4$
+#########################################
+IP-CIDR,140.205.1.0/24,no-resolve
+IP-CIDR,162.14.0.0/18,no-resolve
+################## EOF ##################

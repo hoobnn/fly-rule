@@ -1,0 +1,31 @@
+# direct-sp-domain
+# 由 fly-rule 自 custom/direct-sp.list 生成，请勿手工编辑
+# 规则数: 26
+# mihomo 引用时须写 behavior: domain，写错会整表静默丢弃
+payload:
+  - '+.ikuyu.com'
+  - '+.triotea.com'
+  - '+.ebopark.com'
+  - '+.scgczm.com'
+  - '+.jddebug.com'
+  - '+.xiaoyunque.com'
+  - '+.jiougeo.com'
+  - '+.geokeji.com'
+  - '+.pureblueai.com'
+  - '+.guan.media'
+  - '+.heilianapp.com'
+  - 'dl-tclapp.appstorehuan.com'
+  - 'p1-lm.adukwai.com'
+  - 'p4-lm.adukwai.com'
+  - 'v4-lm.adukwai.com'
+  - 'p66-ad.adkwai.com'
+  - 'dsp-creative.ubixioe.com'
+  - 'md-data-u1.ubixioe.com'
+  - 'entry-su1.ubixioe.com'
+  - 'md-cfg-u1.ubixioe.com'
+  - 'adx-cfg-u1.ubixioe.com'
+  - 'sdk.1rtb.net'
+  - 'cdn.1rtb.com'
+  - 'sdk.beizi.biz'
+  - 'cm.mediav.com'
+  - 'ckmap.mediav.com'

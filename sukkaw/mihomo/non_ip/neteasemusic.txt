@@ -1,0 +1,15 @@
+#########################################
+# Sukka's Ruleset - Netease Music
+# Last Updated: 2026-12-17T15:29:00.440Z
+# Size: 2
+# License: AGPL 3.0
+# Homepage: https://ruleset.skk.moe
+# GitHub: https://github.com/SukkaW/Surge
+#
+# This file contains rules for Netease Music.
+#
+# $content-hash-v1$:ltuu5b1sVuKZqljSJaCZV3FNGoqzajD-2uaLp7EaPTg$
+#########################################
+DOMAIN-SUFFIX,music.126.net
+DOMAIN-SUFFIX,music.163.com
+################## EOF ##################

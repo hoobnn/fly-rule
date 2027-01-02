@@ -1,0 +1,23 @@
+#########################################
+# Sukka's Ruleset - TW
+# Last Updated: 2026-12-17T15:29:00.436Z
+# Size: 12
+# License: AGPL 3.0
+# Homepage: https://ruleset.skk.moe
+# GitHub: https://github.com/SukkaW/Surge
+#
+# $content-hash-v1$:a8-HpqCkyw1vsF5zyxPcqiyOuSX2qXzBquD9rQZb3xY$
+#########################################
+DOMAIN,javdb.com
+DOMAIN,mhgui.com
+DOMAIN,avbebe.com
+DOMAIN,yymanhua.com
+DOMAIN-SUFFIX,cdn.hinet.net
+DOMAIN,av.jkforum.net
+DOMAIN,www.yymanhua.com
+DOMAIN,www.manhuagui.com
+DOMAIN-WILDCARD,*.ffzy-online?.com
+DOMAIN-WILDCARD,*.ffzy-play?.com
+DOMAIN-WILDCARD,*.lz-cdn?.com
+DOMAIN-WILDCARD,*.lz-cdn??.com
+################## EOF ##################

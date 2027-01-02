@@ -1,0 +1,22 @@
+#########################################
+# Sukka's Ruleset - Apple China Special Domains
+# Last Updated: 2026-12-17T15:29:00.418Z
+# Size: 9
+# License: AGPL 3.0
+# Homepage: https://ruleset.skk.moe
+# GitHub: https://github.com/SukkaW/Surge
+#
+# This file contains domains of Apple, Inc that have host service specific for the Mainland China.
+#
+# $content-hash-v1$:lcJD5O10AhC_e5xuT6DiNHtdGFkJp4vZgMgPKu6ncR4$
+#########################################
+DOMAIN-SUFFIX,apple.com.cn
+DOMAIN-SUFFIX,cn.apple.com
+DOMAIN-SUFFIX,icloud.com.cn
+DOMAIN-SUFFIX,cn.ls.apple.com
+DOMAIN,api.smoot.apple.cn
+DOMAIN-SUFFIX,cn-ssl.ls.apple.com
+DOMAIN,gs-loc-cn.apple.com
+DOMAIN-SUFFIX,gspe19-cn-ssl.ls.apple.com
+DOMAIN,appleintelligencefeedback.care.apple.com
+################## EOF ##################

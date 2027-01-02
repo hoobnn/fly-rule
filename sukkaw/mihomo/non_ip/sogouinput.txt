@@ -1,0 +1,25 @@
+#########################################
+# Sukka's Ruleset - Sogou Input
+# Last Updated: 2026-12-17T15:29:00.456Z
+# Size: 12
+# License: AGPL 3.0
+# Homepage: https://ruleset.skk.moe
+# GitHub: https://github.com/SukkaW/Surge
+#
+# This file contains rules for Sogou Input.
+#
+# $content-hash-v1$:trajRpu_CW1uP43tpL2uR4qKCFL4qWe1t4dmHxnIjnM$
+#########################################
+DOMAIN-SUFFIX,beacon.qq.com
+DOMAIN-SUFFIX,get.sogou.com
+DOMAIN-SUFFIX,ime.sogou.com
+DOMAIN-SUFFIX,sginput.qq.com
+DOMAIN-SUFFIX,macime.sogou.com
+DOMAIN-SUFFIX,pinyin.sogou.com
+DOMAIN-SUFFIX,shouji.sogou.com
+DOMAIN-SUFFIX,account.sogou.com
+DOMAIN,oth.str.mdt.qq.com
+PROCESS-NAME,SogouInput
+PROCESS-NAME,SogouServices
+PROCESS-NAME,SogouTaskManager
+################## EOF ##################
